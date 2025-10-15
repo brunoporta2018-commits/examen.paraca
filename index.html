@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen de Paracaidismo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4CAF50;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.correct {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+        }
+
+        .option.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-letter {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            flex: 1;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            text-align: center;
+            padding: 40px 30px;
+        }
+
+        .results h2 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .result-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .result-card.correct h3 {
+            color: #4CAF50;
+        }
+
+        .result-card.incorrect h3 {
+            color: #f44336;
+        }
+
+        .result-card.total h3 {
+            color: #667eea;
+        }
+
+        .result-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .feedback.incorrect {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 1rem;
+            }
+
+            .option {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🪂 Examen de Paracaidismo</h1>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>✅ Correctas: <strong id="correctCount">0</strong></span>
+                    </div>
+                    <div class="stat-item">
+                        <span>❌ Incorrectas: <strong id="incorrectCount">0</strong></span>
+                    </div>
+                    <div class="stat-item">
+                        <span>📝 <span id="currentQuestion">1</span>/<span id="totalQuestions">0</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="quizSection">
+                <div class="question-card">
+                    <div class="question-number" id="questionNumber">Pregunta 1</div>
+                    <div class="question-text" id="questionText"></div>
+                    <div class="options" id="optionsContainer"></div>
+                    <div id="feedbackContainer"></div>
+                </div>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Siguiente Pregunta</button>
+            </div>
+
+            <div id="resultsSection" class="hidden">
+                <div class="results">
+                    <h2>¡Examen Completado! 🎉</h2>
+                    <div class="result-stats">
+                        <div class="result-card correct">
+                            <h3 id="finalCorrect">0</h3>
+                            <p>Correctas</p>
+                        </div>
+                        <div class="result-card incorrect">
+                            <h3 id="finalIncorrect">0</h3>
+                            <p>Incorrectas</p>
+                        </div>
+                        <div class="result-card total">
+                            <h3 id="finalPercentage">0%</h3>
+                            <p>Porcentaje</p>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="restartQuiz()">Reiniciar Examen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const preguntasOriginales = [
+            {"pregunta":"En la zona de embarque: ¿Cuál es el procedimiento correcto para abordar la aeronave lanzadora?","opciones":["a) La trayectoria será siempre por detrás de la aeronave y por el costado donde está la puerta de embarque.","b) El recorrido dependerá de la ubicación de la aeronave lanzadora.","c) El embarque se hará recorriendo la menor distancia posible hacia la aeronave."],"correcta":"a"},
+            {"pregunta":"¿Quién tendrá a su cargo el mayor retardo en un lanzamiento de precisión de aterrizaje en grupo?","opciones":["a) El primero en hacer abandono de máquina.","b) El último en abandonar la máquina.","c) Depende de la velocidad de caída libre de cada uno."],"correcta":"a"},
+            {"pregunta":"¿Cuál es el mejor modo de evitar colisionar con otro velamen cuando se gira?","opciones":["a) Siempre mirar primero en la dirección del Giro","b) Siempre mirar primero a la derecha","c) Siempre mirar primero a ambas direcciones"],"correcta":"a"},
+            {"pregunta":"¿Cual es modo más rápido y seguro de modificar el encabezamiento una vez que el velamen se ha abierto?","opciones":["a) Giro de bandas traseras con los frenos aun colocados","b) Giro de bandas delanteras con los frenos aun colocados","c) Ambos procedimientos son correctos"],"correcta":"a"},
+            {"pregunta":"¿Cómo se maneja un velamen que tiene un cortado un comando?","opciones":["a) Utilizando las bandas delanteras","b) Utilizando las bandas traseras","c) Utilizando las bandas cruzada"],"correcta":"b"},
+            {"pregunta":"¿Cuál es propósito del Dispositivo de Activación Automática (DAA)?","opciones":["a) Debe brindar protección de seguridad","b) Ayudar al paracaidista en su procedimiento de emergencia.","c) Debe proporcionar una adecuada velocidad de descenso"],"correcta":"b"},
+            {"pregunta":"Describa el chequeo del equipo previo al salto","opciones":["a) Control de pasadores (pines), pasador de reserva en su sitio (y DAA encendido)","b) Si fue revisado por el instructor, no hace falta otro chequeo","c) Reviso el sistema de tres anillas, los tres punto de cierre del arnés, las tres manijas o sistemas de operación, control de pasadores (pines), pasador de reserva en su sitio (y DAA encendido)"],"correcta":"c"},
+            {"pregunta":"Como debe el apuntador, para asegurarse que está en el sitio correcto de salida","opciones":["a) Preguntarle al piloto","b) Cuando el piloto autorice sacar la cabeza afuera","c) Debe sacar completamente la cabeza afuera, y mirar directamente hacia abajo"],"correcta":"c"},
+            {"pregunta":"¿Que es la RAAC Parte 105?","opciones":["a) Estas regulaciones establecen las normas relacionadas con las investigaciones de accidentes de aeronaves.","b) Dentro de las Regulaciones, esta parte establece las Reglas que gobiernan las operaciones de Paracaidismo Deportivo","c) Esta parte establece los requisitos mínimos y procedimientos para el otorgamiento de licencias y certificados de competencia para el personal aeronáutico"],"correcta":"b"},
+            {"pregunta":"¿Cuándo deben separarse los paracaidistas de las nubes, por encima de los 3.000 metros SNT?","opciones":["a) 700 metros","b) 600 metros","c) 750 metros"],"correcta":"b"},
+            {"pregunta":"¿Cuándo deben separarse los paracaidistas de las nubes, por debajo de los 3.000 metros SNT?","opciones":["a) 1.700 metros","b) 1.600 metros","c) 1.500 metros"],"correcta":"b"},
+            {"pregunta":"¿Cuál es el requisito mínimo de la visibilidad por debajo de los 3.000 metros SNT?","opciones":["a) 7 kilómetros","b) 5 kilómetros","c) 10 kilómetros"],"correcta":"b"},
+            {"pregunta":"¿Cuál es la máxima velocidad del viento permitido dentro del razonablemente seguro con el que podrá saltar un alumno empleando un velamen tipo Lemoigne (Para-Commander, Papillon, etc)?","opciones":["a) 12 km/hora. (3,5 m/seg.)","b) 12 kts (nudos)/hora. (6,5 m/seg.)","c) 18 km/hora. (5 m/seg)."],"correcta":"c"},
+            {"pregunta":"¿Cuál es el requisito mínimo de la visibilidad por encima de los 3.000 metros SNT?","opciones":["a) 5 kilómetros","b) 8 kilómetros","c) 10 kilómetros"],"correcta":"b"},
+            {"pregunta":"¿Quien es el responsable por el que el paracaidista respete la distancia a las nubes?","opciones":["a) El instructor y piloto","b) El presidente de la escuela y piloto","c) El piloto y el paracaidista"],"correcta":"c"},
+            {"pregunta":"¿De acuerdo a las RBS, cual es la hora máxima a la que el alumno puede saltar?","opciones":["a) Todos los saltos de alumnos deben completarse antes de las 18:00 hs","b) Todos los saltos de alumnos deben completarse a última hora del día","c) Todos los saltos de alumnos deben completarse antes del crepúsculo"],"correcta":"c"},
+            {"pregunta":"¿Que debe buscar el paracaidista, antes de salir de la aeronave?","opciones":["a) Nube y otras aeronaves (Que no existan por abajo)","b) Que el avión este en la altura del salto a realizar","c) Que no existan nubes por debajo de la aeronave"],"correcta":"a"},
+            {"pregunta":"Describa las tres piernas del circuito de aterrizaje en relación a la dirección del viento","opciones":["a) INICIAL: Viento de frente - BÁSICA: Continuo Viento frente - FINAL: Viento de frente (o enfrentando el viento)","b) INICIAL: Viento de cola (o a favor del viento) - BÁSICA: Viento de costado - FINAL: Viento de frente (o enfrentando el viento)","c) a y c son correctas"],"correcta":"b"},
+            {"pregunta":"¿Por qué los cables del desprendimiento de tres anillas deben ser limpiados periódicamente?","opciones":["a) Porque producen desgastes en los extremos de la brida.","b) Los depósitos de suciedad y la corrosión del metal, pueden hacer que se traben","c) Porque pueden dañarse más fácilmente, si no se los limpia"],"correcta":"b"},
+            {"pregunta":"¿Qué sucede con la velocidad de caída libre cuando se realizan rotaciones, loops y otras maniobras de vuelo libre?","opciones":["a) Aumenta","b) Disminuye","c) No altera la velocidad"],"correcta":"a"},
+            {"pregunta": "¿Qué sucede con un altímetro visual cuando este se encuentra en la burbuja del paracaidista?", "opciones": [ "a) Aumenta su visua ", "b) No altera para nada la visual ", "c) Pierde confiabilidad " ], "correcta": "c" },
+            {"pregunta": "¿Cuál es la mejor forma de recuperar una perdida en el velamen?", "opciones": [ "a) Levantar los comandos bruscamente ", "b) No levantar los comandos ", "c) Levantar los comandos suavemente " ], "correcta": "c" },
+            {"pregunta": " Describa la perdida aerodinámica tal como ocurre en un paracaídas de tipo plano", "opciones": [ "a) Una elevada tasa de descenso ", "b) Estado estable con mucho planeo ", "c) Estado estable con un escaso planeo y una elevada tasa de descenso " ], "correcta": "c" },
+            {"pregunta": " Describa la perdida aerodinámica tal como ocurre en un paracaídas de tipo plano", "opciones": [ "a) Una elevada tasa de descenso ", "b) Estado estable con mucho planeo ", "c) Estado estable con un escaso planeo y una elevada tasa de descenso " ], "correcta": "c" },
+            {"pregunta": " Cuando un alumno paracaidista puede intervenir en campeonatos, festivales, demostraciones aerodeportivas, etc.", "opciones": [ "a) En ningún caso ", "b) Cuando haya finalizado el curso ", "c)  Cuando hayan realizado por lo menos diez (10) lanzamientos de apertura automática y veinte (20) de apertura manual." ], "correcta": "a" },
+            {"pregunta": "¿Cuando ocurre una perdida dinámica?", "opciones": [ "a) Es cuando el paracaidista comienza a hamacarse bajo el paracaídas ", "b) Ocurre con medio freno, cuando el paracaidista comienza a hamacarse bajo el paracaídas ", "c) Ocurre al final del frenado, cuando el paracaidista comienza a hamacarse bajo el paracaídas" ], "correcta": "c" },
+            {"pregunta": "¿Qué sucede si luego de una perdida dinámica se mantiene la cola por debajo del borde de ataque?", "opciones": [ "a) Entra en pérdida total ", "b) Entra en pérdida parcial ", "c) Se frena bruscamente " ], "correcta": "a" },
+            {"pregunta": "¿Cuál es la mejor manera de determinar la velocidad y cantidad optima de frenado para aterrizar?", "opciones": [ "a) Practicar frenados con diferentes velocidades y a diferentes niveles de frenado ", "b) Practicar frenados con diferentes velocidades ", "c) Practicar frenados " ], "correcta": "a" },
+            {"pregunta": "¿Cuántas líneas o cuerdas A posee un paracaídas de 9 celdas?", "opciones": [ "a) 14 (catorce)", "b) 10 (diez) ", "c) 16 dieciséis " ], "correcta": "b" },
+            {"pregunta": "A que parte del paracaídas van unidas las cuerdas de los comandos?", "opciones": [ "a) Al borde de ataque ", "b) A la cola o borde de fuga", "c) A los estabilizadores " ], "correcta": "b" },
+            {"pregunta": "¿Qué líneas atraviesan las anillas traseras del pañal?", "opciones": [ "a) Las cuerdas C,D y los frenos ", "b) Las cuerdas D, y C ", "c) Las cuerdas A, y D." ], "correcta": "a" },
+            {"pregunta": "Donde está unida la brida del pilotín al velamen?", "opciones": [ "a) A una anilla en el centro del extradós ", "b) A una anilla en el centro del intradós ", "c) Al borde de ataque " ], "correcta": "a" },
+            {"pregunta": "¿Quién debe plegar el paracaídas principal?", "opciones": [ "a) Un Plegador Certificado ", "b) El paracaidista que salta su equipo ", "c) Una persona bajo la supervisión del Plegador " ], "correcta": "b" },
+            {"pregunta": "En el código de paños señaladores de actividad, dos franjas paralelas significan:", "opciones": [ "a) Dar otra vuelta ", "b) El lanzamiento es paralelo a la señalización. ", "c) Actividad suspendida. Aterrice. " ], "correcta": "c" },
+            {"pregunta": "¿Cada cuanto se debe plegar el paracaídas principal y de reserva?", "opciones": [ "a) Cada 120 días. ", "b) Cada 90 días ", "c) Cada 180 días. " ], "correcta": "c" },
+            { "pregunta": "Quién es el responsable en asegurar que la aeronave está en condiciones de volar en forma segura?", "opciones": [ "a) El mecánico ", "b) El piloto ", "c) Taller de reparación. " ], "correcta": "b" },
+            { "pregunta": "¿A partir de que altura, sobre el nivel del mar, se requiere oxigeno para el piloto en una aeronave no presurizada?", "opciones": [ "a) 5.000 metros ", "b) 3.500 metros ", "c) 4.270 metros " ], "correcta": "c" },
+            { "pregunta": "¿En condiciones meteorológicas de vuelo visual, quien es responsable de evitar a las demás aeronaves?", "opciones": [ "a) El instructor ", "b) El piloto al mando", "c) Todos los paracaidistas " ], "correcta": "b" },
+            { "pregunta": "En un avión con puerta en la cola ¿Qué deben hacer los paracaidistas para mantener el balance durante la salida", "opciones": [ "a) Mantenerse adelante hasta que llegue el momento del salto de su grupo ", "b) Esperar las órdenes del apuntador", "c) Esperar las órdenes del instructor" ], "correcta": "a" },
+            { "pregunta": "¿Cuál es la mayor peligro para un paracaidista cuando está volando su circuito de aterrizaje?", "opciones": [ "a) El viento ", "b) Los arboles ", "c) Otros paracaidistas " ], "correcta": "c" },
+            { "pregunta": "¿Cuál es la mejor forma de evitar una colisión entre paracaídas?", "opciones": [ "a) Seguir detrás de otro paracaidista", "b) Observar el transito y mantenerse alejado de otros paracaidistas", "c) Observar los movimientos" ], "correcta": "b" },
+            { "pregunta": " ¿Cómo funciona el sistema de línea estática de la reserva (RSL)?", "opciones": [ "a) Es un vinculación entre una o ambas bandas del velamen principal y el pin de la manija de reserva el que es extraído si se liberan las bandas ", "b) Es un vinculación del pin de la manija de reserva el que es extraído si se liberan las bandas ", "c)  Es un vinculación entre una o ambas bandas del velamen principal con el sistema DAA" ], "correcta": "a" },
+            { "pregunta": "¿Que se sucederá si se rompe la banda del principal donde se encuentra el SRL?", "opciones": [ "a) Se activara la reserva con el paracaídas principal aun vinculado con la otra banda, lo cual es muy riesgoso. ", "b) Se activara únicamente el paracaídas principal ", "c) El SL esta diseñado para que no suceda nada " ], "correcta": "a" },
+            { "pregunta": " ¿Cuál es la mejor forma de prevenir la rotura de las bandas\n?", "opciones": [ "a)Inspección y mantenimiento, plegado correcto, tensión correcta al colocar las cuerdas en la bolsa, apertura estable, para prevenir una apertura fuerte.", "b) Inspección y mantenimiento, cada 30 saltos por un plegador certificado.", "c) Plegado correcto, tensión correcta al colocar las cuerdas en la bolsa " ], "correcta": "a" },
+            { "pregunta": "Cuál es el motivo por el cual se debe realizar la inspección, mantenimiento, y plegado periódico de los paracaídas", "opciones": [ "a) Para lograr seguridad, funcionamiento rápido y eficaz y la confiabilidad de todo el equipo ", "b) Para buscar posibles defectos de construcción. ", "c)  Ninguna de las anteriores" ], "correcta": "a" },
+            { "pregunta": "¿Cuál es en general la mejor acción a tomar en las siguientes situaciones con apertura simultanea? Biplano\n", "opciones": [ "a) Libere los frenos del paracaídas principal solamente y maneje suavemente, ejecute un aterrizar utilizando la técnica de absorción de golpes PLF ", "b) Libere los frenos del paracaídas de adelante solamente y maneje suavemente, ejecute un aterrizar utilizando la técnica de absorción de golpes PLF ", "c) Cualquiera de los procedimientos es valido" ], "correcta": "b" },
+            { "pregunta": "¿Cuál es en general la mejor acción a tomar en las siguientes situaciones con apertura simultanea? Lado a lado\n", "opciones": [ "a) Libere los frenos del paracaídas dominante (más grande) solamente y maneje suavemente o desconecte el RSL (si el tiempo lo permite) y desprenda, ejecute un buen aterrizaje utilizando la técnica de absorción de golpes PLF de ser necesario ", "b) Libere los frenos del paracaídas de emergencia solamente y maneje suavemente", "c) Libere los frenos del paracaídas dominante (más grande) solamente y maneje suavemente " ], "correcta": "a" },
+            { "pregunta": "¿Qué sucede con la percepción de la altura con baja luz y sobre un espejo de agua?", "opciones": [ "a) La altura sobre el agua se estima como el aterrizaje en tierra ", "b) Deberá volar a medio freno ", "c) Existe una gran reducción de la percepción de profundidad sobre el agua y de noche " ], "correcta": "c" },
+            { "pregunta": " ¿Es recomendable el uso del DAA?", "opciones": [ "a) La utilización del DAA para activar la reserva, acompañado por un correcto entrenamiento para su uso, han demostrado aumentar las probabilidades de supervivencia a una mal función o la perdida de la noción de altura ", "b) En recomendable siempre", "c) Es un sistema incorporado de seguridad muy útil" ], "correcta": "a" },
+            { "pregunta": " ¿Cuál es el mejor modo de cambiar la dirección de vuelo del velamen, manteniendo al máximo la altitud?", "opciones": [ "a) Mire en la dirección del giro antes de iniciarlo", "b) Girar lentamente ", "c) Giros frenados " ], "correcta": "c" },
+            { "pregunta": "¿Qué le sucede al velamen si se le aplica demasiado freno?", "opciones": [ "a) Se acelera ", "b) Aumenta su velocidad", "c) Entra en perdida " ], "correcta": "c" },
+            { "pregunta": "¿Cómo afecta al vuelo manejar a medio freno?", "opciones": [ "a) Hace el descenso más lento y cambia el ángulo de planeo. ", "b) Hace el descenso más lento", "c) Cambia el ángulo de planeo " ], "correcta": "a" },
+            { "pregunta": "¿Qué es el ángulo de planeo?", "opciones": [ "a) Es la condición óptima de vuelo del paracaídas ", "b) Es el ángulo al cual el paracaídas desciende hacia el punto de aterrizaje previsto. ", "c) Condición para ingreso a final " ], "correcta": "b" },
+            { "pregunta": "¿El paracaidista puede realizar lanzamientos con su Certificación Medica Aeronáutica vencida?", "opciones": [ "a) No , es condición obligatoria tener su psicofísico actualizado ", "b) Puede hacerlo, si lo autoriza el instructor ", "c) Lo puede autorizar el presidente del Aeroclub" ], "correcta": "a" },
+            { "pregunta": "¿Cómo afecta el viento al ángulo de planeo?", "opciones": [ "a) Si se vuela con viento de cola, el ángulo de planeo disminuye a medida que el viento disminuye, ", "b) si se vuela con viento de frente el ángulo de planeo disminuye, si este aumenta. ", "c) A y b son correctas " ], "correcta": "c" },
+            {"pregunta": "Cada cuanto tiempo deberán ser ventilados, inspeccionados y plegados los paracaídas de reserva (auxiliar) de uso en el paracaidismo deportivo?", "opciones": [ "a)  Cada 30 días.", "b)  Cada 60 días", "c)  Cada seis (6) meses." ], "correcta": "c" },
+            { "pregunta": "¿Cómo se corrige el encabezamiento durante el trackeo?", "opciones": [ "a) Hundiendo ligeramente un hombro en la dirección en que se quiere girar ", "b) Girando ligeramente la cabeza en la dirección en que se quiere girar", "c) Girando ligeramente los brazos en la dirección en que se quiere girar" ], "correcta": "c" },
+            { "pregunta": "¿Cuando se hacen saltos de track de aeronaves grandes. Porque es importante trackear en forma perpendicular al vuelo?", "opciones": [ "a) Para evitar un choque entre paracaidistas en caída libre ", "b) Para calcular el tiempo de caída libre", "c) Para evitar a los grupos que saltan antes o después" ], "correcta": "c" },
+            { "pregunta": "¿Cuál es la velocidad terrestre de un avión de lanzamientos, que vuela a 90 nudos, cuando vuela enfrentando un viento de 50 nudos?", "opciones": [ "a) 30 nudos ", "b) 40 nudos", "c) 20 nudos" ], "correcta": "b" },
+            { "pregunta": "¿Cómo puede asegurarse una separación adecuada entre grupos que salen de una aeronave?", "opciones": [ "a) Establecer la separación entre paracaidistas", "b) Esperando los tiempos necesarios para cada grupo", "c) Establecer la separación con referencia a la posición en el terreno " ], "correcta": "a" },
+            { "pregunta": "¿Cuáles son los tres aspectos más importantes al plegar un velamen principal?", "opciones": [ "a) Cuerdas desenrredadas, estiradas y centradas, pañal arriba y sujetas firmemente con las bandas elásticas", "b) Pañal arriba, Cuerdas desenredadas, estiradas ", "c) Frenos colocados" ], "correcta": "a" },
+            { "pregunta": "¿Cómo puede determinar si el RSL está colocado correctamente?", "opciones": [ "a) Debe seguir el recorrido correcto y estar colocada debidamente ", "b) Va colocada en una banda del velamen principal", "c) Va directamente desde el mosquetón de suelte rápido hasta la anilla guía" ], "correcta": "c" },
+            { "pregunta": " ¿Cuál es la mínima altura permitida de apertura para alumnos y paracaidistas con Licencia A?", "opciones": [ "a) 1.500 metro / 4.500 pies", "b) 1.000 metros / 3.300 pies", "c) 800 metros / 2.624 pies" ], "correcta": "b" },
+            { "pregunta": "¿Cuál es la máxima intensidad de viento permitida para alumnos paracaidistas?", "opciones": [ "a) 11 kt ", "b) 14 kts", "c) 18 kts " ], "correcta": "a" },
+            { "pregunta": "Si un paracaidista cae por un minuto a través de los vientos de altura de 50 kilómetros por hora desde el oeste:", "opciones": [ "a) ¿En qué dirección? Este ", "b) ¿En qué dirección? Sur ", "c) ¿En qué dirección? Norte " ], "correcta": "a" },
+            { "pregunta": "Describa el procedimiento para aterrizar en líneas eléctricas.", "opciones": [ "a) Evite el área tan anticipadamente como le sea posible, gire suave con los comandos, aterrice frenado paralelo a los cables, prepare un PLF, trate de tocar solamente un cable por vez, espere ayuda y la confirmación que la energía ha sido interrumpida y esta así hasta que se haya completado todas las tareas de recuperación. ", "b) Pise con ambos pies las líneas de cables ", "c) Tratar de asirse a los cables con ambas manos" ], "correcta": "a" },
+            { "pregunta": "La parte de la atmosfera en el cual se observan habitualmente las nubes se denomina?", "opciones": [ "a) Tropósfera", "b) Tropopausa", "c) Estratósfera" ], "correcta": "a" },
+            { "pregunta": "En la eventualidad de una emergencia de la aeronave, SIN alumnos ni instructores a bordo, ¿Quien deberá coordinar los procedimientos entre el piloto y los otros paracaidistas del embarque?", "opciones": [ "a) El Jefe de lanzamiento o el apuntador ", "b) El paracaidista mas novato ", "c) Es indiferente" ], "correcta": "a" },
+            { "pregunta": "¿En una emergencia del avión, cual es la menor altura de salida a la cual puede elegir abrir su principal en lugar de abrir su reserva?", "opciones": [ "a) Por encima de los 1.000 pies ", "b) Por encima de los 2.000 pies", "c) Por encima de los 3.000 pies" ], "correcta": "b" },
+            { "pregunta": "¿Cuántos saltos mínimos se necesitan para obtener una Licencia A?", "opciones": [ "a) 15", "b) 30", "c) 26" ], "correcta": "c" },
+            { "pregunta": "¿Qué le permite hacer a un paracaidista una Licencia A?", "opciones": [ "a) Plegar su velamen principa", "b) Saltar sin la supervisión de un instructor, plegar su velamen principal ", "c) Saltar sin la supervisión de un instructor, y participar en campeonatos." ], "correcta": "b" },
+            { "pregunta": "¿Qué debe hacerse un paracaidista Licencia A para readaptarse luego de un periodo de diez semanas de inactividad? ", "opciones": [ "a) Realizar al menos tres saltos bajo la supervisión de un instructor", "b) Realizar al menos un salto bajo la supervisión de un instructor", "c) Todas son correctas" ], "correcta": "b" },
+            { "pregunta": " ¿Qué debe hacerse un paracaidista Licencia A para readaptarse luego de un periodo de inactividad?", "opciones": [ "a) Realizar un salto categoría D con un instructor antes de realizar una caída libre sin supervisión", "b) Realizar al menos un salto categoría B", "c) Realizar al menos un salto categoría B o un salto categoría D con un instructor antes de realizar una caída libre sin supervisión" ], "correcta": "c" },
+            { "pregunta": "¿Con que se establece el control direccional cuando estamos moviéndonos hacia adelante en caída libre?", "opciones": [ "a) Las piernas ", "b) Los brazos", "c) La cabeza" ], "correcta": "a" },
+            { "pregunta": "¿Cuál es la altura mínima altura de separación para caídas libres de grupos de cinco o menos?", "opciones": [ "a) 400 metros por encima de la altura prevista de apertura ", "b) 550 metros por encima de la altura prevista de apertura ", "c) 450 metros por encima de la altura prevista de apertura " ], "correcta": "c" },
+            { "pregunta": "¿Cuál es el riesgo de ingresar en un giro con comandos muy rápidamente?", "opciones": [ "a) Perdida de altura", "b) Enroscar las cuerdas", "c) Aceleración del descenso" ], "correcta": "b" },
+            { "pregunta": "¿Cuáles son los tres mayores riesgos de realizar un giro brusco con comandos cerca del suelo?", "opciones": [ "a) Colisión en el terreno, colisiones con otros paracaidistas, enrosque de cuerdas ", "b) Colisión con otros paracaidistas", "c)  Enrosque de cuerdas" ], "correcta": "a" },
+            { "pregunta": " En meteorología la nubosidad se da en...", "opciones": [ "a) Cuartos ", "b) Sextos", "c) Octavos " ], "correcta": "c" },
+            { "pregunta": " ¿Qué es lo primero que hay que hacer después de haber colisionado y enredado con otro paracaidista?", "opciones": [ "a) Desprender inmediatamente ", "b) Apertura de la reserva inmediatamente", "c) Controlar la altura y establecer comunicación" ], "correcta": "c" },
+            { "pregunta": "¿Cuál es el aspecto más crítico al cerrar un paracaídas principal con un pilotín pasivo?", "opciones": [ "a) La ubicación de la brida", "b) Secuencia de tapas", "c) Doblez del pilotin" ], "correcta": "a" },
+            { "pregunta": "¿Por qué es una mala práctica arrastrar el arnés contenedor, cuando se estén fijando las cuerdas a la bolsa?", "opciones": [ "a) Por comodidad del plegador ", "b) Hay un innecesario desgaste sobre el sistema de tres anillas", "c) Facilidad para el plegado" ], "correcta": "b" },
+            { "pregunta": "¿Quién ¨mantiene¨ un sistema de paracaídas principal?", "opciones": [ "a) Un plegador Certificado ", "b) El usuario ", "c) El aeroclub " ], "correcta": "b" },
+            { "pregunta": "¿Por qué es malo dejar un paracaídas en el sol?", "opciones": [ "a) Los rayos ultravioleta degradan rápidamente al Nylon", "b) Se pone amarilla la tela ", "c) Se queman las celdas " ], "correcta": "a" },
+            { "pregunta": "¿Qué daño puede sufrir un paracaídas si se lo guarda por periodos prolongados en un auto durante el verano?", "opciones": [ "a) Está sometido a alta temperatura ", "b) Se acorta la vida de la baterías del DAA y se degradan los elásticos de plegado?", "c) Se alarga la vida útil del paracaídas" ], "correcta": "b" },
+            { "pregunta": "¿Qué sucede si el Velcro® se utiliza mucho?", "opciones": [ "a) Pierde adherencia (grip)", "b) Se traba", "c) Demasiada adherencia" ], "correcta": "a" },
+            { "pregunta": "¿Quién publica y controla que se cumplan las Reglamentaciones sobre el plegado de Paracaídas y su mantenimiento?", "opciones": [ "a) FAA (Administración Federal de Aviación) ", "b) ANAC (Administración nacional de Aviación Civil)", "c) OACI (Organización Internacional de Aviación Civil)" ], "correcta": "b" },
+            { "pregunta": "¿Quién puede suceder si recobra altitud inflándose por debajo de una formación?", "opciones": [ "a) Puede colisionar con la formación", "b) Pierde capacidad de maniobra ", "c) Ambas son correctas " ], "correcta": "a" },
+            { "pregunta": "¿Qué consideración adicional debe tenerse en cuando se esté utilizando un DAA cerca de una puerta abierta de una aeronave o cuando salga a la puerta?", "opciones": [ "a) La Activación de un DAA cerca de la puerta abierta, es una situación muy peligrosa ", "b) En caso de activarse el sistema quedarse en la aeronave", "c) Aplicar las condiciones de seguridad para evitar accidente" ], "correcta": "a" },
+            { "pregunta": " A que se denomina “Plafond” o “Techo de Nubes”.?", "opciones": [ "a) A la altura de la base de las nubes. ", "b) A las nubes de formación vertical. ", "c) A la parte superior de las nubes estratos " ], "correcta": "a" },
+            { "pregunta": "¿Por qué es importante mantener despejada el área directamente por encima de otros paracaidistas en caída libre?", "opciones": [ "a) Por la posibilidad de una activación accidental del DAA u otro problema ", "b) Para dejar libre el espacio aéreo para un segundo pasaje", "c) Para apertura de velamen libremente" ], "correcta": "a" },
+            { "pregunta": "¿Por qué es importante mantener el DAA, bajo las normas del fabricante?", "opciones": [ "a) Para mejorar su oportunidad de activarse correctamente, para ayudad a prevenir una apertura prematura y para cumplir con las Reglamentaciones ", "b) El usuario puede realizar la inspección ", "c) a) y b) son incorrectas " ], "correcta": "a" },
+            { "pregunta": "¿Describa su procedimiento para aterrizar en arboles?", "opciones": [ "a) Enfrentar el viento, preparar la técnica de absorción de golpes PLF, protegerse la cara y las axilas, esperar por ayuda sin intentar descender del árbol ", "b) Aterrice en la mitad del árbol ", "c) Atacar al árbol con un giro gancho a full de velocidad" ], "correcta": "a" },
+            { "pregunta": "¿Por qué es lo más peligroso de un frente ingresando para las aeronaves y los paracaidistas?", "opciones": [ "a) El frente de las tormentas generalmente viene asociado con bruscos cambios de intensidad y dirección de los vientos", "b) Se moja el velamen", "c) Se torna peligroso el aterrizaje de la aeronave " ], "correcta": "a" },
+            { "pregunta": "¿Por qué los cables del desprendimiento de tres anillas deben ser limpiados periódicamente?", "opciones": [ "a) Para que el equipo esté limpio ", "b) Evitar la corrosión del metal", "c) Los depósitos de suciedad y la corrosión del metal, puede hacer que se traben " ], "correcta": "c" },
+            { "pregunta": "¿Para qué sirven las Licencias deportivas?", "opciones": [ "a) Para realizar saltos bases ", "b) Para participar en campeonatos Nacionales y saltar en el exterior ", "c) Para iniciarse en el paracaidismo" ], "correcta": "b" },
+            { "pregunta": "¿En un procedimiento de emergencia cual es la secuencia para la liberación del paracaídas principal y apertura del paracaídas de reserva? Cuál es el orden?", "opciones": [ "a) Miro plateado-tiro rojo", "b) Miro rojo-tomo rojo-miro plateado-tiro rojo- tiro plateado", "c) Tomo rojo-tiro plateado" ], "correcta": "b" },
+            { "pregunta": " Con la practica repetida al saltar desde una plataforma, se debe aprender a hacer caídas suaves de forma automática, buscando sea un acto reflejo, ¿la plataforma de que altura debe ser?", "opciones": [ "a) 60 cm- 70 cm ", "b) 50 cm – 80 cm ", "c) 40 cm – 50 cm" ], "correcta": "c" },
+            { "pregunta": " Del chequeo pre-vuelo que realiza el instructor lo hace de arriba hacia abajo, por detrás. una de las cosas más importante que observa es:", "opciones": [ "a) DAA encendido y/o calibrado", "b) Se fija en el calzado", "c) Mira si tiene guantes" ], "correcta": "a" },
+            { "pregunta": "Los deportista que tengan una Categoría B, uno de sus privilegios son?", "opciones": [ "a) Realizar saltos nocturnos", "b) Estar habilitado para dictar instrucción", "c) Saltos de exhibición" ], "correcta": "a" },
+            { "pregunta": "El nivel medio de las nubes Estratos se encuentran comprendido entre los: ", "opciones": [ "a) 0 metros del nivel del mar y 4.500 metros. ", "b) Desde tierra hasta dos (2) Km. ", "c) Desde el nivel medio del mar hasta 11.000 metros." ], "correcta": "b" },
+            { "pregunta": "Las aeronaves pueden volar con seguridad sin puerta o con la puerta abierta?", "opciones": [ "a) Todas las aeronaves son seguras ", "b) Las aeronaves aprobadas para volar sin puerta, pueden necesitar modificaciones adicionales y aprobaciones de la DNA ", "c) Es indiferente " ], "correcta": "b" },
+            { "pregunta": "¿Quién puede reparar el paracaídas principal?", "opciones": [ "a) Un Plegador Experto Certificado ", "b) El propio fabricante del paracaídas", "c) a y b son correctas" ], "correcta": "c" },
+            { "pregunta": "Si un aterrizaje fuera de la zona de saltos es inevitable, que debe hacer?", "opciones": [ "a) Prepararse para un aterrizaje fuerte en un área no familiar ", "b) Buscar un lugar libre de obstáculos y aterrizar enfrentando el viento ", "c) Asumir lo inevitable como sea" ], "correcta": "b" },
+            { "pregunta": " Luego que abrimos nuestro paracaídas que debemos hacer?", "opciones": [ "a) Un chequeo visual buscando que sea rectangular y simétrico , y luego un chequeo funcional", "b) Un chequeo visual buscando y sacar los comandos ", "c) Chequeo funcional" ], "correcta": "a" },
+            { "pregunta": "Cuál es la función del slider?", "opciones": [ "a) Separar y evitar que las cuerdas se enreden.", "b) Evitar las roturas de las celdas durante sus apertura ", "c) Tardar la entrada de aire al velamen durante la apertura y separar de manera ordenada las cuerdas durante su descenso" ], "correcta": "c" },
+            { "pregunta": "Cualquiera puede ser calificado para una licencia restringida si ha:", "opciones": [ "a) Enviado una petición a la FAI. ", "b) Enviado una petición al Comité de Seguridad y Entrenamiento con los requisitos específicos que le es imposible cumplir.", "c) Enviado una petición a la ANAC " ], "correcta": "b" },
+            { "pregunta": "Quien otorga una dispensa para un certificado con la palabra RESTRINGIDA?", "opciones": [ "a) ANAC", "b) Comisión de Seguridad y Entrenamiento", "c) Ambas" ], "correcta": "b" },
+            { "pregunta": "El plegador certificado de su zona será su mejor ayuda cuándo?", "opciones": [ "a) Pliegue el paracaídas al menos una vez con su ayuda. ", "b) Pueda discutir todos y cada uno de los puntos principales del plegado", "c) Ambas son correctas" ], "correcta": "c" },
+            { "pregunta": "La progresión entre categorías es:", "opciones": [ "a) No automática y requiere de una evaluación ", "b) Automática", "c)  No automática y requiere de una evaluación y revisión de los antecedentes del solicitante (destrezas y conocimientos)" ], "correcta": "c" },
+            { "pregunta": "El dispositivo de apertura automática (DA) si bien es obligatorio en el equipo de los alumnos y recomendable para cualquier equipo puede:", "opciones": [ "a) Abrir el paracaídas de reserva, pero no reemplaza el entrenamiento en resolución de emergencias", "b) Demostrar falta de entrenamiento", "c) Excesiva confianza en el salto" ], "correcta": "a" },
+            { "pregunta": "- Al conocimiento del comportamiento de la masa de aire, especialmente en la zona de salto, se torna objetivo primordial cuando se inicia la actividad de lanzamiento y se desconoce la influencia que esta ejercerá sobre los velámenes de los paracaidistas. El uso de la “Cinta de Deriva” da una idea aproximada de ello, toda vez que indica la dirección e intensidad del viento reinante. Durante que periodo lo indica?", "opciones": [ "a) Durante todo el día ", "b) En el momento de su lanzamiento. ", "c) Durante todo su descenso y hasta el último lanzamiento de la tarde. " ], "correcta": "b" },
+            { "pregunta": " Que es el viento: con que se mide su intensidad y en qué valores se puede dar?", "opciones": [ "a) Es aire en movimiento desde una zona de alta presión hacia una zona baja: Su intensidad (Velocidad) se obtiene mediante un instrumento llamado anemómetro y se puede leer en : Km/h; Nudos o m/seg.", "b) Es aire en movimiento desde una zona de baja hacia una zona de alta presión. Su velocidad se mide por un instrumento llamado anemómetro y se puede leer en: Km/h; Nudos o m/seg. ", "c) Es aire en movimiento desde una zona de baja hacia una de alta. Su velocidad (intensidad) se mide por un instrumento llamado anemómetro. Se lo puede lee en : Km/h; Nudos o m/seg. " ], "correcta": "a" },
+            { "pregunta": "Antes de colocarse el equipo que se recomienda?", "opciones": [ "a) Controlar el equipo", "b) Con la ayuda de otro paracaidista controle nuevamente su equipo", "c) A y b son correctas" ], "correcta": "c" },
+            { "pregunta": "El viento se desplaza:", "opciones": [ "a) Desde una zona de alta presión hacia una baja. ", "b) Desde una zona de baja presión a una de alta.", "c) Depende de las características del área sobre el cual de desplaza" ], "correcta": "a" },
+            { "pregunta": "Que es la turbulencia y cuál de ellas perjudica más al paracaidista?", "opciones": [ "a) Es el movimiento del aire resultante de variaciones bruscas del viento en dirección e intensidad, siendo la más perjudicial para el paracaidismo la turbulencia de origen mecánico.", "b) Es el movimiento del aire resultante del recalentamiento de la superficie terrestre. La turbulencia que más afecta al paracaidismo es la: turbulencia por actividad humana", "c) Es el movimiento del aire resultante de variaciones de presiones y humedad reinante en el área, siendo la más perjudicial para el paracaidismo la turbulencia de origen térmico" ], "correcta": "a" },
+            { "pregunta": "Si bien un paracaidista experimentado pude permitirse el abandono de maquina en no importa qué posición, siempre es recomendable hacerlo siguiendo técnicas probadas. Esto se hace una obligación para el alumno. Indique cuál de estas técnicas es la ideal para el Principiante, y en especial para lanzamientos con apertura automática?", "opciones": [ "a) De espaldas a la trayectoria de la aeronave.", "b)  De cara hacia la hélice siguiendo la trayectoria paralela al eje longitudinal de la aeronave.", "c) Depende del tipo de las aeronaves empleada, el tamaño de la puerta, la velocidad y su posición con relación a la vertical exacta. " ], "correcta": "b" },
+            { "pregunta": "En las técnicas para la estabilidad del cuerpo en la caída libre, hay dos factores que sobresalen al resto por su importancia, ellos son:", "opciones": [ "a) posición de brazos y piernas. ", "b) El arqueo del cuerpo y la relajación ", "c) La obtención de la velocidad de equilibrio o límite durante la caída libre. " ], "correcta": "b" },
+            { "pregunta": "Si la aeronave lanzadora presenta inconvenientes en el vuelo que lo torne peligroso por sobre los 300 metros (1.000 pies) del terreno, es conveniente:", "opciones": [ "a) Aligerar su peso para facilitar un planeo de seguridad mediante una rápida y ordenada evacuación ", "b) Ubicarse lo más cercano posible al centro de gravedad (C.G) de la cabina para favorecer su aterrizaje de emergencia.", "c) Adoptar la posición de impacto y esperar el aterrizaje" ], "correcta": "a" },
+            { "pregunta": " Si el incidente de la pregunta anterior se da por debajo de los 300 metros (1.000 pies), lo conveniente será:", "opciones": [ "a) Quedarse a bordo y prepararse para un aterrizaje de emergencia. ", "b) Informar al Servicio de Seguridad y Protección de Vuelo local", "c) Esperar la orden de lanzamiento por parte del piloto de la aeronave." ], "correcta": "a" },
+            { "pregunta": "Cuál es la posición apropiada que deben adoptar los paracaidistas / alumnos en oportunidad que la aeronave lanzadora debe realizar un aterrizaje de emergencia, a raíz de inconvenientes de vuelo por debajo de los 300 metros (1.000 pies) del terreno que se sobrevuela.?", "opciones": [ "a) Hacer abandono de maquina abriendo inmediatamente el paracaídas principa ", "b) Colocarse el casco y esperar el aterrizaje.", "c) Levantar las piernas, proteger la cabeza entre las rodillas y colocar las manos sobre la nuca detrás del casco protector." ], "correcta": "b" },
+            { "pregunta": "En caso de realizar lanzamiento de emergencia debido a inconveniente de vuelo por parte de la aeronave lanzadora, cuál será el orden ideal de abandono de la maquina.", "opciones": [ "a) Primero el apuntador, luego el resto de los ocupantes de la cabina.", "b) Primero el instructor o Jefe de lanzamiento, luego los alumnos y por ultimo los paracaidistas.", "c) Primero los alumnos, luego los paracaidistas y por último el Instructor o Jefe de lanzamiento." ], "correcta": "c" },
+            { "pregunta": "Cuál será la acción defensiva ante apertura de paracaídas dentro de la aeronave si el pilotín es arrastrado a través de la puerta hacia afuera?", "opciones": [ "a) Deberá acompañar al pilotín haciendo rápidamente abandono de la maquina", "b) Impedir que el velamen tome contacto con el aire externo", "c) Resistir la apertura, o eventualmente desprender el velamen en cuestión" ], "correcta": "a" },
+            { "pregunta": " Cuál será la altura correcta de lanzamiento de la “Cinta de Deriva” o “Derivador”?", "opciones": [ "a) 750 metros de altitud sobre superficie en el cual se salta ", "b) 750 metros de altura sobre la superficie ", "c) 1.000 metros sobre la vertical correcta del lugar de aterrizaje. " ], "correcta": "b" },
+            { "pregunta": "Ante el caso de quedar colgado de la cinta extractora y a remolque de la aeronave lanzadora, se torna imprescindible el uso del cuchillo de corte que debe haber a bordo. Estando el incidentado consiente; cual es el procedimiento defensivo a emplear:?", "opciones": [ "a) El piloto reducirá la velocidad del avión y procederá a cortar la cinta extractora ", "b) Se introducirá nuevamente a bordo de la aeronave a la persona accidentada", "c) El paracaidista incidentado será informado de la intención de cortar la cinta extractora, debiendo este confirmar que ha entendido la seña." ], "correcta": "c" },
+            { "pregunta": "Cuál será la señal que deberá hacer el paracaidista/alumno colgado y a remolque que indique que está en condiciones –psíquicas de aceptar que corten al vínculo que lo une a la aeronave lanzadora", "opciones": [ "a) Abrir los brazos en cruz", "b) Colocará ambas manos sobre el casco", "c) Hará señales que todo está bien mediante indicación de la altura en su propio altímetro" ], "correcta": "b" },
+            { "pregunta": "Que entiende por Altura de Decisión?", "opciones": [ "a) Altura (750 metros – 2.500 pies) en el cual el velamen principal deberá estar completamente abierto", "b) Altura establecida para arrojar la Cinta de Deriva ", "c) Altura (600/550 metros) sobre el terreno que se salta en la que se debe desistir de ayudar a abrirse el velamen incidentado y comenzar a ejecutar las maniobras defensivas ante emergencia real. " ], "correcta": "a" },
+            { "pregunta": "Debido a las fallas en el material de lanzamiento las emergencias pueden ser", "opciones": [ "a) Fallo por velamen enganchado en la aeronave lanzadora", "b) Fallo total y fallo parcial.", "c) Apertura del paracaídas dentro de la aeronave lanzadora" ], "correcta": "b" },
+            { "pregunta": "Suele suceder que habiendo “sacado” la manija, el velamen principal no sale de su alojamiento. Cuál o cuáles son las soluciones más comunes empleadas para obligar al velamen a hacer abandono de la funda de empaque?", "opciones": [ "a) Aplicar fuertes codazos en la funda de empaque en cuestión", "b) Elevar la parte superior del cuerpo y mirar por sobre el hombro ", "c) La a) y la b) " ], "correcta": "C" },
+            { "pregunta": "Durante el lanzamiento, se denomina emergencia parcial a:", "opciones": [ "a) La manija de apertura del velamen principal esta “voladora” y no se puede iniciar la apertura. ", "b) El velamen principal no sale de su alojamiento ", "c) El velamen principal ha salido de su funda de empaque y no se produce la apertura total." ], "correcta": "C" },
+            { "pregunta": "Durante el lanzamiento, se denomina emergencia parcial cuando:", "opciones": [ "a) La manija de apertura del velamen principal esta “voladora” y no se puede iniciar la apertura. ", "b) El velamen principal no sale de su alojamiento.", "c) El velamen principal ha salido de su funda de empaque y no se produce la apertura total." ], "correcta": "c" },
+            { "pregunta": " Durante el lanzamiento, se denomina emergencia parcial cuando:", "opciones": [ "a) La manija de apertura del velamen principal esta “voladora” y no se puede iniciar la apertura.", "b) El velamen principal no sale de su alojamiento.", "c) El velamen principal ha salido de su funda de empaque y no se produce la apertura total." ], "correcta": "a" },
+            { "pregunta": " Que entiende por apertura post-desprendimiento ?", "opciones": [ "a) La apertura del velamen de reserva en forma instantánea. ", "b) La apertura del velamen del paracaídas de reserva posterior al “suelta” o “desprendimiento” del velamen principal. ", "c) A la apertura del velamen del paracaídas de reserva estando aun conectado al principal" ], "correcta": "b" },
+            { "pregunta": "Ante situación de emergencia real, desde el incidente se da un fallo parcial en el velamen principal se ha desplegado pero aun así genera una importante velocidad de descenso; en orden de preferencia desde el punto de vista de la seguridad, que método para resolver esta situación deberá emplear?", "opciones": [ "a) Desprender el velamen afectado y producir la apertura del paracaídas de reserva en acción post-desprendimiento", "b) Producir la apertura del paracaídas de reserva estando aun enganchado al arnés el velamen principal ", "c) Abrir el velamen de reserva y desprender el principal en ese orden." ], "correcta": "a" },
+            { "pregunta": " Qué medida final deberá adoptarse ante un funcionamiento defectuoso o rotura mayor del velamen principal, cuya velocidad de descenso es considerada peligrosa?", "opciones": [ "a) Observar el velamen, analizar la situación e intentar mediante la tracción de los comandos solucionar el problema ", "b) Abrir en forma inmediata el paracaídas de reserva, impidiendo que se enrede con el velamen principal ", "c) Desprender (soltar) el velamen principal averiado y luego producir la apertura del paracaídas de reserva en ese orden. " ], "correcta": "c" },
+            { "pregunta": "Indique el alumno la altura mínima en el cual el paracaídas principal deberá estar completamente abierto?", "opciones": [ "a) 3.000 pies (900 metros) sobre el aeródromo ", "b) 750 metros de altitud.", "c) 750 metros de altura sobre la superficie en el cual se salta." ], "correcta": "c" },
+            { "pregunta": " La finalidad del sistema de “Desprendimiento” o “Suelta de velamen”, es:", "opciones": [ "a) En caso de fallo total/parcial, roturas, etc del velamen principal: desprenderlo (soltarlo); o ante fuerte viento en tierra efectuar también el desprendimiento de velamen evitando ser arrastrado. ", "b) Permitir la adaptación y regulación del arnés al cuerpo del usuario en forma segura y cómoda. ", "c) Cumplimentar circulares técnicas de la División Prevención de Accidentes (PREVAC)." ], "correcta": "a" },
+            { "pregunta": "Durante una emergencia total en que el alumno no posea suficiente experiencia en caída libre que no permite adoptar una posición en particular; el procedimiento recomendado a seguir será:", "opciones": [ "a) Observar la manija de apertura del paracaídas se reserva y accionarla de inmediato. ", "b) Encoger y cerrar las piernas, observar y “tirar” de la manija de apertura del paracaídas de reserva, y si este es ventral y no posee pilotín, golpear fuertemente con la mano izquierda el costoso de la funda de empaque.", "c) Adoptar la posición de “zambullida”, contar hasta tres(3) y luego tirar de la manija de apertura del paracaídas de reserva, tenga o no pilotín. " ], "correcta": "b" },
+            { "pregunta": " Cuál es la maniobra defensiva que deberá ejecutar el paracaidista/alumno ante eventual enganche del velamen principal en la aeronave lanzadora.", "opciones": [ "a) Intentar desenganchar ", "b) Esperar ayuda del resto de los paracaidistas a bordo.", "c)  Desprender el velamen enganchado" ], "correcta": "c" },
+            { "pregunta": "Cuál es la función principal del “ paracaídas piloto” o “pilotín” durante el proceso de apertura del paracaídas?", "opciones": [ "a) Ordenar la presión interna del velamen durante el proceso de despliegue ", "b) Obligar a las tapas laterales del contenedor o funda de empaque del paracaídas principal a que se abran con mayor rapidez debido a la presión de su resorte helicoidal.", "c) Actúa como ancla en el aire que rodea al paracaidista/alumno durante la caída libre, acelerando de esta manera el proceso de apertura del velamen principal o de reserva." ], "correcta": "c" },
+            { "pregunta": " Cuanto dura generalmente la fase de aceleración en un salto de apertura manual (comandado) hasta llegar a la “Velocidad de Equilibrio” o “Velocidad Limite” en posición estable cara a tierra(ECT)?", "opciones": [ "a) Entre 12 y 15 segundos de caída libre ECT.", "b) Entre 12 y 20 segundos de caída libre ECT.", "c) Entre 15 y 18 segundos de caída libre ECT." ], "correcta": "c" },
+            { "pregunta": "La suma de que fuerzas constituye la “ Resistencia del Aire”?", "opciones": [ "a) Por la suma de la Fuerza de Presión delantera y la Depresión trasera.", "b) Por la “Fuerza de la Velocidad Absoluta” mas el cuadrado de la “Velocidad Relativa”.", "c) Por la suma de la Presión, la Depresión y el Rozamiento." ], "correcta": "c" },
+            { "pregunta": " Un cuerpo en caída libre está sometido a la resistencia del aire, la cual depende de: ", "opciones": [ "a) La forma del cuerpo y su posición en la caída libre. ", "b) La forma y la superficie del cuerpo, la densidad del aire y la temperatura reinante", "c) La forma del cuerpo, su superficie de ataque, la densidad del aire y el cuadrado de la velocidad" ], "correcta": "b" },
+            { "pregunta": "- En el Cap. VI-Aerodinámica Elemental- (Manual de Paracaidismo Deportivo) se denomina “Régimen Turbulento” cuando las partículas que constituyen el flujo de aire lo hacer en forma:", "opciones": [ "a) Ordenadamente agitadas con movimiento ondulatorio ascendente.", "b) Agitadas desordenadamente.", "c) De flujo de partículas de aire agitado siguiendo trayectorias paralelas y a distinta velocidad " ], "correcta": "b" },
+            { "pregunta": " Durante el salto, la apertura total del velamen obedece a:", "opciones": [ "a) Un juego de sobrepresiones y depresiones.", "b) El efecto de la presión de impacto de aire", "c) El efecto de succión." ], "correcta": "a" },
+            { "pregunta": " Durante el salto , la apertura se producen dos fuerzas:", "opciones": [ "a) Aceleradora y basculante. ", "b) Desaceleradora y de velocidad. ", "c) Retardadora y de golpe de apertura. " ], "correcta": "c" },
+            { "pregunta": "La apreciación por parte del apuntador de la correcta vertical, supone:", "opciones": [ "a) Cielo claro y despejado ", "b) Actitud de la aeronave lanzadora durante la corrida final: vuelo recto y nivelado. ", "c) Rumbo preestablecido y velocidad de crucero. " ], "correcta": "b" },
+            { "pregunta": "Cual es la Velocidad Absoluta de un paracaídas de Velocidad Propia variable (VPV)", "opciones": [ "a) Si la velocidad propia de un paracaídas prescindiendo de la dirección e intensidad del viento reinante.", "b) La forma y la superficie del cuerpo, la densidad del aire y la temperatura reinante", "c)  Es la resta de la velocidad propia menos la intensidad del viento reinante." ], "correcta": "a" },
+            { "pregunta": "¿A qué altura un alumno de primer salto debe definir su área de aterrizaje seguro?", "opciones": [ "a) No más bajo de los 300 metros ", "b) No más bajo de los 600 metros.", "c) No más bajo de los 500 metros." ], "correcta": "b" },
+            { "pregunta": "Cuáles son las alturas claves del circuito de aterrizaje y que se supone que el alumno haga?", "opciones": [ "a) 300 metros, dirigir ale velamen a favor del viento(viento de cola); 200 metros volar perpendicular al viento; 100 metros volar enfrentado al viento (viento de frente)", "b) 400 metros, dirigir ale velamen a favor del viento(viento de cola); 300 metros volar perpendicular al viento; 100 metros volar enfrentado al viento (viento de frente)", "c) 200 metros, dirigir ale velamen a favor del viento(viento de cola); 100 metros volar perpendicular al viento; 50 metros volar enfrentado al viento (viento de frente)" ], "correcta": "a" },
+            { "pregunta": "¿Cómo debería un alumno conducirse hacia un área alternativa?", "opciones": [ "a) Que sea segura y sin asistencia externa ", "b) Si no alcanza los puntos de control manteniendo la altura.", "c) Visualmente transferir el circuito planeado originalmente hacia la nueva zona y volar como fue entrenado" ], "correcta": "c" },
+            { "pregunta": "¿Qué debe hacer un alumno que llega muy bajo sobre el punto de control de los 200 metros?", "opciones": [ "a) Alargar la llegada al punto de los 100 metros", "b) Acortar la llegada al punto de los 100 metros", "c) No realizar ninguna maniobra " ], "correcta": "b" },
+            { "pregunta": "¿Cuál es el principal propósito del planeo final?", "opciones": [ "a) Generar un flujo de aire por encima y por debajo para su sustentación", "b) Convertir momentáneamente la velocidad de avance del paracaídas en sustentación", "c) Componer la velocidad propia del velamen y la del viento" ], "correcta": "b" },
+            { "pregunta": "En un día calmo (0 a 5 Km/h), el punto establecido de los 300 metros, estará", "opciones": [ "a) Al costado del objetivo, de acuerdo a la línea del viento a una distancia igual a la pierna establecida", "b) Detrás del objetivo, de acuerdo a la línea del viento a una distancia igual a la pierna establecida", "c) Al frente del objetivo, de acuerdo a la línea del viento a una distancia igual a la pierna establecida" ], "correcta": "a" },
+            { "pregunta": "Cuáles son los cinco puntos de contacto establecidos para un aterrizaje de paracaidista (PLF)?", "opciones": [ "a) Pies, pantorrillas, y muslos ", "b) Pies, pantorrillas, muslos, hombros y codos ", "c) Pies, pantorrillas, muslos, hombros, y cruzar por la espalda hacia el lado opuesto " ], "correcta": "c" },
+            { "pregunta": " Qué sucede si un alumno coloca en una perdida un velamen, mientras intenta al planeo final y en ese momento lleva los comandos a máxima velocidad?", "opciones": [ "a) El velamen se recupera bruscamente ", "b) Disminuye la velocidad de avance", "c) Perdida de sustentación " ], "correcta": "a" },
+            { "pregunta": "Si el abandono de la maquina se efectúa con la aeronave en actitud de inclinación en ascenso y a la izquierda; el paracaidista se encontrara con relación al punto (zona) real de lanzamiento:", "opciones": [ "a) Pasado el punto (zona) real del lanzamiento y en el lateral izquierdo. ", "b) Antes del punto (zona) real de lanzamiento y en el lateral izquierdo", "c) Sobre la vertical del punto ideal de aterrizaje." ], "correcta": "b" },
+            { "pregunta": "Como debe evitarse la hélice de una aeronave al aproximarse?", "opciones": [ "a) Pasando siempre por la parte trasera de la maquina, si es un avión y por delante si es un helicóptero ", "b) Pasando siempre por la parte delantera de la maquina, si es un avión y por atrás si es un helicóptero", "c) Siempre debe estar el motor detenido, si es un avión y si es un helicóptero " ], "correcta": "a" },
+            { "pregunta": "Quien es el responsable del uso del cinturón de Seguridad en el avión de lanzamiento", "opciones": [ "a) El piloto y el paracaidista ", "b) El piloto ", "c) paracaidista" ], "correcta": "a" },
+            { "pregunta": " ¿Cuándo debe tenerse colocado el cinturón de seguridad?", "opciones": [ "a) Durante los movimientos en la superficie despegue y aterrizaje ", "b) Durante los movimientos en la superficie despegue", "c) Durante los movimientos en la superficie y aterrizaje" ], "correcta": "a" },
+            { "pregunta": "De quien recibirá instrucciones en el caso de un problema en el avión?", "opciones": [ "a) De su instructor a bordo ", "b)  De un alumno", "c)  Del piloto" ], "correcta": "a" },
+            { "pregunta": "Cuál es el propósito del conteo? (Para saltos comandados o de cuerda estática)", "opciones": [ "a) Ayuda a los asistentes del salto tándem o CLA, a salir ordenadamente y en el caso de Cuerda estática, a salir sobre el punto escogido.", "b) A salir ordenadamente", "c) A salir sobre el punto escogido" ], "correcta": "a" },
+            { "pregunta": "¿Desde dónde viene el viento en la salida?", "opciones": [ "a) El viento relativo en la salida, de cualquier dirección.", "b) El viento relativo en la salida, siempre viene de cola a la dirección del vuelo (de atrás)", "c) El viento relativo en la salida, siempre viene de la dirección del vuelo (de frente)" ], "correcta": "c" },
+            { "pregunta": "¿Por qué los paracaidistas siempre deben aprender a caer estable cara a tierra (ECT).? (Piénselo en función del equipo)", "opciones": [ "a) Es la posición que no presenta interferencias con la apertura del sistemas de paracaídas", "b) Es la posición más cómoda para la caída.", "c) Si bien debe aprender a caer estable cara a tierra (ECT) queda a criterio del paracaidista, " ], "correcta": "a" },
+            { "pregunta": "¿Qué hace un velamen cualquiera inmediatamente después de iniciar un giro?", "opciones": [ "a) Se hace inestable.", "b) Reduce su superficie.", "c) Se hunde" ], "correcta": "c" },
+            { "pregunta": "¿Cuál es la mayor responsabilidad de un paracaidista bajo un velamen abierto?", "opciones": [ "a) Disfrutar del paisaje.", "b) Aprender manejo y procedimientos", "c) Encontrar un área despejada donde aterrizar " ], "correcta": "c" },
+            { "pregunta": " ¿Cuál es el objetivo del Planeo final?", "opciones": [ "a) Transformar el total de la velocidad del velamen en sustentación para una final larga ", "b) Transformar el total de la velocidad del velamen en sustentación inmediatamente antes de tomar tierra", "c) Transformar el total de la velocidad del velamen en sustentación para un aterrizaje suave" ], "correcta": "b" },
+            { "pregunta": "Que sucederá respecto a la referente de la vertical correcta sobre la cual se quiere realizar lanzamiento cuando esta se efectúa con la aeronave en actitud de inclinación ascendente?", "opciones": [ "a) Habrá un error de apreciación por haber pasado el verdadero punto (zona) de referencia.", "b) Se estará en presencia de un lanzamiento anticipado y desplazado lateralmente de la zona de referencia.", "c) Se apreciara que el abandono de la aeronave se efectuara anticipadamente a la zona vertical exacta" ], "correcta": "c" },
+            { "pregunta": "¿Cuál es el equipo básico para un alumno?", "opciones": [ "a) Sistemas de Paracaídas, corta cuerdas, altímetro, radio, casco.", "b) Sistema de paracaídas, casco.", "c) Sistema de paracaídas, casco, radio." ], "correcta": "a" },
+            { "pregunta": "Porque es importante mirar alrededor cuando realicemos la búsqueda de otros paracaidistas en caída libre?", "opciones": [ "a) Para evitar colisiones.", "b) Para observar las caídas de los otros paracaidistas.", "c) Ver sus maniobras." ], "correcta": "a" },
+            { "pregunta": "¿Quién debe supervisar directamente su entrenamiento como alumno?", "opciones": [ "a) Un instructor calificado para el método que estoy siguiendo", "b) El piloto ", "c) El director de la escuela de paracaidismo" ], "correcta": "a" },
+            { "pregunta": " Cuál es su tarea más importante cuando está en caída libre?", "opciones": [ "a) Acostumbrar la vista para ver las cosas desde cada nivel", "b) Chequear el altímetro", "c) Control de la altura para reconocer y abrir a la altura asignada" ], "correcta": "c" },
+            { "pregunta": "¿Cuál es la máxima velocidad de viento a la que un alumno puede saltar?", "opciones": [ "a) 20 kilómetros por hora", "b) 15 kilómetros por hora", "c) 25 kilómetros por hora" ], "correcta": "a" },
+            { "pregunta": "¿Cómo soluciona una dormida de pilotín?", "opciones": [ "a) Aumente la velocidad de caída ", "b) Disminuya su velocidad de caída creando la máxima resistencia al aire ", "c) Cambiando la posición del cuerpo para modificar el flujo de aire sobre mi espalda" ], "correcta": "c" },
+            { "pregunta": " ¿En el caso de un problema con el velamen, ¿A qué altura deben los alumnos decidir que procedimiento de emergencia ejecutar?", "opciones": [ "a) 650 metros ", "b) 800 metros", "c) 750 metros" ], "correcta": "c" },
+            {"pregunta": "¿Cómo debería un alumno actuar, si se encuentra con las celdas extremas cerradas?", "opciones": [ "a) No es un problema mayor solo se deben bajar los comandos y mantenerlos allí por un par de segundos, siempre controlando la altura ", "b) No es un problema mayor solo se deben dejar arriba los comandos y mantenerlos allí por un par de segundos, siempre controlando la altura.", "c) No es un problema mayor no se debe realizar ningún procedimiento" ], "correcta": "a" },
+            { "pregunta": "Cómo reaccionamos si nos encontramos después de la apertura con una o más cuerdas cortadas?", "opciones": [ "a) Hay que controlar si el velamen es controlable, antes de llegar a los 750 metros", "b) Hay que controlar si el velamen es controlable, antes de llegar a los 650 metros ", "c) Hay que controlar si el velamen es controlable, antes de llegar a los 850 metros" ], "correcta": "a" },
+            { "pregunta": "¿Qué hacemos si el velamen está bien abierto, pero está girando?", "opciones": [ "a) Asegúrese que no se haya soltado un comando", "b) No libere los frenos", "c) Asegúrese que ambos comandos están liberados" ], "correcta": "c" },
+            { "pregunta": "Un lanzamiento correctamente planificado, impone entre otros aspectos que hacen a la seguridad, el conocimiento e interpretación del equipamiento del tablero de instrumentos de a bordo de la aeronave utilizada, En particular; que unidades son las que más le interesa al paracaidista", "opciones": [ "a) El altímetro, el variómetro y la radio", "b) El horizonte artificial y el velocímetro.", "c) El altímetro y el velocímetro" ], "correcta": "c" },
+            { "pregunta": "¿Cuál es la acción adecuada, si nos encontramos debajo de los 300 metros sin un paracaídas aterrizable?", "opciones": [ "a) Prepárese para hacer un buen PLF ", "b) Inmediatamente abrir la reserva", "c) Repase la altura mínima de desprendimiento y apertura de reserva sin desprendimiento" ], "correcta": "b" },
+            { "pregunta": "¿Cuál es la acción que corresponde si el contenedor se abre en caída libre y se está utilizando un sistema con pilotín pasivo?", "opciones": [ "a) No más de dos intentos por ubicar y liberar el pilotín, y si no se consigue hay que desprender y abrir el velamen de reserva.", "b) Abrir el velamen de reserva", "c) Ubicar y liberar el pilotín" ], "correcta": "a" },
+            { "pregunta": "Si parte del velamen se engancha con el sistema de paracaídas (herradura) ¿Cuál es el la correcta acción a seguir?", "opciones": [ "a) Desprender y abrir la reserva", "b) Tratar de desengancharlo.", "c) Emergencia directa" ], "correcta": "a" },
+            { "pregunta": "Si el pilotín, extrae la bolsa, pero el velamen no sale de ella. Que debe hacerse?", "opciones": [ "a) Sacudir las bandas", "b) Esperar que actúe el DAA", "c) Desprender inmediatamente y abrir el velamen de reserva" ], "correcta": "c" },
+            { "pregunta": "Describa el nombre de las tres piernas de aterrizaje y eventualmente como son estas en función de la dirección del viento", "opciones": [ "a) Final larga (enfrentando al viento)", "b) Inicial(viento de cola) –Básica ( perpendicular a la dirección del viento) –Final (enfrentando al viento) ", "c) A criterio del paracaidista " ], "correcta": "b" },
+            { "pregunta": "Por qué no es recomendable aterrizar en los extremos de la pista de aterrizaje?", "opciones": [ "a) Pues es un lugar donde aterrizan y despegan los aviones", "b) Porque hay demasiados obstáculos. ", "c) Es muy insegura " ], "correcta": "a" },
+            { "pregunta": "¿Cuál es el riesgo de un loop de cierre desgastado o suelto?", "opciones": [ "a) No es un problema mayor", "b) Apertura prematura.", "c) No existe riesgo" ], "correcta": "b" },
+            { "pregunta": "En caída libre estable y plana a velocidad terminal, ¿Cuánto demora un paracaidista promedio en caer sus primeros 300 metros?", "opciones": [ "a) 3,5 segundos ", "b) 4,5 segundos ", "c) 5,5 segundos " ], "correcta": "c" },
+            { "pregunta": "Cuál es el procedimiento correcto para recuperarse de la inestabilidad a una posición estable cara a tierra?", "opciones": [ "a)  Arquear la cadera para mejorar la estabilidad cara a tierra", "b)  Arco, piernas, relajación.", "c)  Relajarse respirando y despejándose de tensiones corporales indeseadas." ], "correcta": "b" },
+            { "pregunta": "Qué es mejor, abrir a la altura planificada o caer hasta alcanzar la estabilidad antes de abrir?", "opciones": [ "a) Siempre abrir a la altura planificada independientemente de la estabilidad", "b) Lograr la estabilidad y abrir ", "c) Juzgar la altura de acuerdo al tiempo transcurrido" ], "correcta": "a" },
+            { "pregunta": "A cuantos pies equivalen 750 metros?", "opciones": [ "a) Equivales a 5.000 pies.", "b) Equivales a 3.000 pies.", "c) Equivales a 2.500 pies" ], "correcta": "c" },
+            { "pregunta": " ¿Cuál es el propósito de agitar los brazos inmediatamente antes de la apertura?", "opciones": [ "a) Avisar a otros paracaidistas nuestra intención de abrir", "b) Avisar a otros paracaidistas que tiene una emergencia.", "c) Avisar a otros paracaidistas que pueden aproximarse a él" ], "correcta": "a" },
+            { "pregunta": "En vientos moderadamente fuertes, ¿cuán lejos a sotavento de un obstáculo esperaría encontrar turbulencia)", "opciones": [ "a) 10-20 veces la altura del obstáculo ", "b) 30-40 veces la altura del obstáculo ", "c) 5-10 veces la altura del obstáculo" ], "correcta": "a" },
+            { "pregunta": " ¿Porque es importante proteger las manijas de operación de su paracaídas alrededor y dentro de la aeronave?", "opciones": [ "a) Para no romper el tapizado", "b) Para mantenerlas en su lugar y prevenir aperturas accidentales o prematuras ", "c) Prevenir enganches" ], "correcta": "b" },
+            { "pregunta": "Describa el chequeo pre-vuelo a usar antes de colocarse su equipo", "opciones": [ "a) De arriba hacia abajo, de atrás hacia el frente", "b) De abajo hacia arriba, del frente hacia atrás", "c) De costado hacia abajo, de atrás hacia el frente" ], "correcta": "a" },
+            { "pregunta": "¿Cómo desconecta el paracaídas principal del arnés el sistema de liberación de tres anillas?", "opciones": [ "a) Tira de la almohadilla de desprendimiento para liberar los loop de cierre de las anillas", "b) Tira de la manija de reserva", "c) Tira manija principa " ], "correcta": "a" },
+            { "pregunta": "¿Cómo sabe usted si el paracaídas de reserva ha sido plegado por un plegador autorizado en los últimos 6 meses?", "opciones": [ "a) Por la información que tiene el instructor ", "b) Si paracaídas de reserva está bien cerrado, no interesa", "c) Por la información que se encuentra en la tarjeta de plegado de la reserva." ], "correcta": "c" },
+            { "pregunta": " ¿Cómo sabe Usted si el contenedor de la reserva no fue abierto desde la última vez que un plegador autorizado lo cerró?", "opciones": [ "a) Preguntando a otros alumnos", "b) Verificando la libreta de Registro de Plegado ", "c) Verificando el sello del plegador en el cable de apertura" ], "correcta": "c" },
+            { "pregunta": "¿Cuál es la carga alar del paracaídas que utilizara en su próximo salto?", "opciones": [ "a) El que decida el instructor ", "b) El fabricante publica la carga alar recomendada para cada modelo de velamen ", "c) Surge de dividir el peso de salida en libras por la superficie en pies cuadrados " ], "correcta": "c" },
+            { "pregunta": "¿Cuál es el tamaño de paracaídas (del mismo modelo y diseño) exhibirá una respuesta más rápida?", "opciones": [ "a) 210 pies cuadrados con un paracaidista de 210 libras (equipado)", "b) 170 pies cuadrados con un paracaidista de 170 libras (equipado)", "c) A y b son correctas" ], "correcta": "b" },
+            { "pregunta": "¿Cuál es la respuesta más adecuada para una pérdida de orientación en caída libre", "opciones": [ "a)  Relajación", "b)  Control de altitud, arco, piernas, relajación", "c) Control de piernas" ], "correcta": "b" },
+            
+        ];
+
+        let preguntas = [];
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let selectedOption = null;
+        let answered = false;
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function initQuiz() {
+            preguntas = shuffleArray(preguntasOriginales);
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            incorrectAnswers = 0;
+            document.getElementById('totalQuestions').textContent = preguntas.length;
+            updateStats();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = preguntas[currentQuestionIndex];
+            answered = false;
+            selectedOption = null;
+            
+            document.getElementById('questionNumber').textContent = `Pregunta ${currentQuestionIndex + 1}`;
+            document.getElementById('questionText').textContent = question.pregunta;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('feedbackContainer').innerHTML = '';
+            document.getElementById('nextBtn').disabled = true;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.opciones.forEach((opcion, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.onclick = () => selectOption(opcion[0], optionDiv);
+                
+                const letter = opcion[0];
+                const text = opcion.substring(3);
+                
+                optionDiv.innerHTML = `
+                    <div class="option-letter">${letter.toUpperCase()}</div>
+                    <div class="option-text">${text}</div>
+                `;
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        function selectOption(letter, optionElement) {
+            if (answered) return;
+            
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+                opt.classList.remove('disabled');
+            });
+            
+            optionElement.classList.add('selected');
+            selectedOption = letter;
+            checkAnswer();
+        }
+
+        function checkAnswer() {
+            if (!selectedOption || answered) return;
+            
+            answered = true;
+            const question = preguntas[currentQuestionIndex];
+            const isCorrect = selectedOption === question.correcta;
+            
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.add('disabled');
+                const optLetter = opt.querySelector('.option-letter').textContent.toLowerCase();
+                
+                if (optLetter === question.correcta) {
+                    opt.classList.add('correct');
+                }
+                
+                if (optLetter === selectedOption && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            if (isCorrect) {
+                correctAnswers++;
+                showFeedback('¡Correcto! 🎉', 'correct');
+            } else {
+                incorrectAnswers++;
+                showFeedback(`Incorrecto. La respuesta correcta es: ${question.correcta.toUpperCase()}`, 'incorrect');
+            }
+            
+            updateStats();
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function showFeedback(message, type) {
+            const feedbackContainer = document.getElementById('feedbackContainer');
+            feedbackContainer.innerHTML = `<div class="feedback ${type}">${message}</div>`;
+        }
+
+        function updateStats() {
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('incorrectCount').textContent = incorrectAnswers;
+            
+            const progress = ((currentQuestionIndex + 1) / preguntas.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < preguntas.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.remove('hidden');
+            
+            const percentage = Math.round((correctAnswers / preguntas.length) * 100);
+            
+            document.getElementById('finalCorrect').textContent = correctAnswers;
+            document.getElementById('finalIncorrect').textContent = incorrectAnswers;
+            document.getElementById('finalPercentage').textContent = percentage + '%';
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('quizSection').classList.remove('hidden');
+            initQuiz();
+        }
+
+        initQuiz();
+    </script>
+</body>
+</html>
